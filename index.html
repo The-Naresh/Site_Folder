@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Calculator Suite</title>
+  <style>
+    :root {
+      --ink: #18212f;
+      --muted: #657083;
+      --line: #d8dee8;
+      --panel: #ffffff;
+      --page: #f4f7fb;
+      --accent: #0f8f83;
+      --accent-dark: #09675f;
+      --warning: #b15a00;
+      --soft: #e8f5f3;
+      --shadow: 0 12px 28px rgba(19, 32, 48, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.5;
+    }
+
+    header {
+      background: #132030;
+      color: #ffffff;
+      padding: 32px 20px 24px;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 760px;
+      color: #cbd6e6;
+      font-size: 16px;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0;
+    }
+
+    .tabs a {
+      flex: 0 0 auto;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tabs a:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    main {
+      padding: 28px 0 48px;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+      gap: 18px;
+      align-items: start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      color: var(--ink);
+      background: #ffffff;
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 3px solid rgba(15, 143, 131, 0.16);
+      border-color: var(--accent);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+    }
+
+    button.secondary {
+      color: var(--ink);
+      background: #eef2f7;
+      border: 1px solid var(--line);
+    }
+
+    button.secondary:hover {
+      background: #e1e7f0;
+    }
+
+    .result-panel {
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid #c9e4e0;
+      padding: 16px;
+    }
+
+    .result-panel h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(9, 103, 95, 0.16);
+      font-size: 15px;
+    }
+
+    .result-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .result-row strong {
+      text-align: right;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .normal-calculator {
+      max-width: 420px;
+    }
+
+    .calc-display {
+      width: 100%;
+      min-height: 64px;
+      margin-bottom: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f9fbfd;
+      font-size: 28px;
+      text-align: right;
+    }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-keys button {
+      min-height: 54px;
+      color: var(--ink);
+      background: #edf1f6;
+      border: 1px solid var(--line);
+      font-size: 18px;
+    }
+
+    .calc-keys button.operator,
+    .calc-keys button.equal {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .calc-keys button.clear {
+      color: #ffffff;
+      background: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .calc-keys .wide {
+      grid-column: span 2;
+    }
+
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .legal-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .legal-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .legal-card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .legal-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      padding: 18px 0;
+    }
+
+    footer p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .calculator-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .legal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .wrap {
+        width: min(100% - 20px, 1180px);
+      }
+
+      header {
+        padding: 26px 10px 20px;
+      }
+
+      .calculator-grid {
+        padding: 14px;
+      }
+
+      .tabs a {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Business Calculator Suite</h1>
+      <p>Quick calculators for everyday business work: GST, profit margin, salary breakup, EMI, discounts, and regular arithmetic.</p>
+    </div>
+  </header>
+
+  <nav>
+    <div class="wrap tabs" aria-label="Calculator sections">
+      <a href="#gst">GST</a>
+      <a href="#profit">Profit Margin</a>
+      <a href="#salary">Salary</a>
+      <a href="#emi">Loan EMI</a>
+      <a href="#discount">Discount</a>
+      <a href="#normal">Normal Calculator</a>
+      <a href="#legal">Legal</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="gst" class="section">
+      <h2 class="section-title">GST Calculator</h2>
+      <div class="calculator-grid">
+        <div>
+          <div class="form-grid">
+            <div>
+              <label for="gstAmount">Amount</label>
+              <input id="gstAmount" type="number" min="0" step="0.01" value="1000">
+            </div>
+            <div>
+              <label for="gstRate">GST Rate</label>
+              <select id="gstRate">
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18" selected>18%</option>
+                <option value="28">28%</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="gstMode">Calculation Type</label>
+              <select id="gstMode">
+                <option value="add">Add GST to base amount</option>
+                <option value="remove">Remove GST from inclusive amount</option>
+              </select>
+            </div>
+          </div>
+          <div class="button-row">
+            <button onclick="calculateGST()">Calculate GST</button>
+            <button class="secondary" onclick="resetGST()">Reset</button>
+          </div>
+        </div>
+        <div class="result-panel">
+          <h3>GST Result</h3>
+          <div id="gstResult" class="result-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profit" class="section">
+      <h2 class="section-title">Profit Margin Calculator</h2>
+      <div class="calculator-grid">
+        <div>
+          <div class="form-grid">
+            <div>
+              <label for="costPrice">Cost Price</label>
+              <input id="costPrice" type="number" min="0" step="0.01" value="700">
+            </div>
+            <div>
+              <label for="sellingPrice">Selling Price</label>
+              <input id="sellingPrice" type="number" min="0" step="0.01" value="1000">
+            </div>
+          </div>
+          <div class="button-row">
+            <button onclick="calculateProfit()">Calculate Profit</button>
+            <button class="secondary" onclick="resetProfit()">Reset</button>
+          </div>
+        </div>
+        <div class="result-panel">
+          <h3>Profit Result</h3>
+          <div id="profitResult" class="result-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="salary" class="section">
+      <h2 class="section-title">Salary Calculator</h2>
+      <div class="calculator-grid">
+        <div>
+          <div class="form-grid">
+            <div>
+              <label for="basicSalary">Monthly Basic Salary</label>
+              <input id="basicSalary" type="number" min="0" step="0.01" value="30000">
+            </div>
+            <div>
+              <label for="hraPercent">HRA</label>
+              <input id="hraPercent" type="number" min="0" step="0.01" value="40">
+            </div>
+            <div>
+              <label for="allowances">Other Allowances</label>
+              <input id="allowances" type="number" min="0" step="0.01" value="5000">
+            </div>
+            <div>
+              <label for="deductions">Monthly Deductions</label>
+              <input id="deductions" type="number" min="0" step="0.01" value="2500">
+            </div>
+          </div>
+          <p class="note">HRA is entered as a percentage of basic salary.</p>
+          <div class="button-row">
+            <button onclick="calculateSalary()">Calculate Salary</button>
+            <button class="secondary" onclick="resetSalary()">Reset</button>
+          </div>
+        </div>
+        <div class="result-panel">
+          <h3>Salary Result</h3>
+          <div id="salaryResult" class="result-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="emi" class="section">
+      <h2 class="section-title">Loan EMI Calculator</h2>
+      <div class="calculator-grid">
+        <div>
+          <div class="form-grid">
+            <div>
+              <label for="loanAmount">Loan Amount</label>
+              <input id="loanAmount" type="number" min="0" step="0.01" value="500000">
+            </div>
+            <div>
+              <label for="interestRate">Annual Interest Rate</label>
+              <input id="interestRate" type="number" min="0" step="0.01" value="10">
+            </div>
+            <div class="full">
+              <label for="loanYears">Loan Tenure in Years</label>
+              <input id="loanYears" type="number" min="0" step="0.01" value="5">
+            </div>
+          </div>
+          <div class="button-row">
+            <button onclick="calculateEMI()">Calculate EMI</button>
+            <button class="secondary" onclick="resetEMI()">Reset</button>
+          </div>
+        </div>
+        <div class="result-panel">
+          <h3>EMI Result</h3>
+          <div id="emiResult" class="result-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="discount" class="section">
+      <h2 class="section-title">Discount Calculator</h2>
+      <div class="calculator-grid">
+        <div>
+          <div class="form-grid">
+            <div>
+              <label for="originalPrice">Original Price</label>
+              <input id="originalPrice" type="number" min="0" step="0.01" value="2500">
+            </div>
+            <div>
+              <label for="discountPercent">Discount</label>
+              <input id="discountPercent" type="number" min="0" step="0.01" value="15">
+            </div>
+          </div>
+          <div class="button-row">
+            <button onclick="calculateDiscount()">Calculate Discount</button>
+            <button class="secondary" onclick="resetDiscount()">Reset</button>
+          </div>
+        </div>
+        <div class="result-panel">
+          <h3>Discount Result</h3>
+          <div id="discountResult" class="result-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="normal" class="section">
+      <h2 class="section-title">Normal Calculator</h2>
+      <div class="calculator-grid">
+        <div class="normal-calculator">
+          <input id="calcDisplay" class="calc-display" type="text" value="0" aria-label="Calculator display" readonly>
+          <div class="calc-keys">
+            <button class="clear" onclick="clearCalc()">C</button>
+            <button onclick="backspaceCalc()">&larr;</button>
+            <button onclick="appendCalc('%')">%</button>
+            <button class="operator" onclick="appendCalc('/')">&divide;</button>
+            <button onclick="appendCalc('7')">7</button>
+            <button onclick="appendCalc('8')">8</button>
+            <button onclick="appendCalc('9')">9</button>
+            <button class="operator" onclick="appendCalc('*')">&times;</button>
+            <button onclick="appendCalc('4')">4</button>
+            <button onclick="appendCalc('5')">5</button>
+            <button onclick="appendCalc('6')">6</button>
+            <button class="operator" onclick="appendCalc('-')">-</button>
+            <button onclick="appendCalc('1')">1</button>
+            <button onclick="appendCalc('2')">2</button>
+            <button onclick="appendCalc('3')">3</button>
+            <button class="operator" onclick="appendCalc('+')">+</button>
+            <button class="wide" onclick="appendCalc('0')">0</button>
+            <button onclick="appendCalc('.')">.</button>
+            <button class="equal" onclick="calculateNormal()">=</button>
+          </div>
+        </div>
+        <div class="result-panel">
+          <h3>Calculator Notes</h3>
+          <div class="result-list">
+            <div class="result-row"><span>Use</span><strong>+ - * / %</strong></div>
+            <div class="result-row"><span>Example</span><strong>500*18%</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="legal" class="section">
+      <h2 class="section-title">Legal Information</h2>
+      <div class="legal-grid">
+        <article class="legal-card">
+          <h3>Disclaimer</h3>
+          <p>These calculators are provided for quick estimation only. Results may differ from actual invoices, salary slips, loan offers, tax filings, or accounting records because laws, rates, employer policies, bank charges, and rounding methods can vary.</p>
+          <p>Do not treat the results as legal, tax, financial, payroll, or accounting advice. Verify important decisions with a qualified professional or the relevant government, employer, bank, or accountant.</p>
+        </article>
+
+        <article class="legal-card">
+          <h3>Terms of Use</h3>
+          <p>By using this site, you agree to use the calculators responsibly and at your own risk. The site owner is not liable for losses, penalties, missed payments, incorrect filings, or business decisions made from calculator results.</p>
+          <p>You may use the calculator outputs for personal or internal business estimates, but you are responsible for checking the accuracy before using them in official work.</p>
+        </article>
+
+        <article class="legal-card">
+          <h3>Privacy Policy</h3>
+          <p>This page runs calculations in your browser. The values you type are not sent to a server by this HTML page, and no account, login, or payment information is collected here.</p>
+          <p>If this site is later connected to hosting analytics, contact forms, ads, or third-party scripts, update this policy to explain what data is collected and why.</p>
+        </article>
+
+        <article class="legal-card">
+          <h3>Contact</h3>
+          <p>For corrections, support, or business inquiries, add your business name, email address, phone number, and office address here before publishing the site.</p>
+          <p><strong>Last updated:</strong> 4 June 2026</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Business Calculator Suite. Estimates only. Verify important tax, payroll, accounting, and financial decisions with a qualified professional.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
